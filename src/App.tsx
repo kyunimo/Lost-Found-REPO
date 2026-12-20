@@ -4,11 +4,12 @@ import {
   Search, Bell, User, LayoutDashboard, PackageSearch, PackagePlus, ShieldCheck, TrendingUp,
   CheckCircle2, AlertCircle, Clock, Filter, X, Plus, Eye, Trash2, CheckCheck, XCircle, Users, LogOut, Moon, Sun, ArrowLeft,
 } from "lucide-react";
-import { supabase } from "./lib/supabase";
+import { hasEmailVerificationError, isEmailVerificationCallback, supabase } from "./lib/supabase";
 import { Activity, Claim, fmtDate, Item, Profile, Role, timeAgo } from "./lib/types";
 import { ItemCard } from "./components/ItemCard";
 import { ReportForm } from "./components/ReportForm";
 import { AuthPage } from "./components/AuthPage";
+import { EmailVerificationPage } from "./components/EmailVerificationPage";
 import { ProfilePage } from "./components/ProfilePage";
 import { useTheme } from "./lib/theme";
 import { DeleteAccountModal } from "./components/DeleteAccountModal";
@@ -65,6 +66,9 @@ export default function App() {
   const [userToDelete, setUserToDelete] = useState<Profile | null>(null);
   const [deletingUser, setDeletingUser] = useState(false);
   const [notice, setNotice] = useState("");
+  const [verificationStatus, setVerificationStatus] = useState<"none" | "verified" | "invalid">(
+    isEmailVerificationCallback ? "invalid" : "none"
+  );
   const { theme, toggle: toggleTheme } = useTheme();
 
   const role: Role = profile?.role ?? "user";
@@ -73,8 +77,18 @@ export default function App() {
 
   // ── Auth ──────────────────────────────────────────────────────────────
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => { setSession(data.session); setAuthLoading(false); });
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => { setSession(s); if (s) setNotice(""); });
+    supabase.auth.getSession().then(({ data }) => {
+      setSession(data.session);
+      if (data.session && isEmailVerificationCallback && !hasEmailVerificationError) setVerificationStatus("verified");
+      setAuthLoading(false);
+    });
+    const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
+      setSession(s);
+      if (s) setNotice("");
+      if (event === "SIGNED_IN" && isEmailVerificationCallback && !hasEmailVerificationError) {
+        setVerificationStatus("verified");
+      }
+    });
     return () => sub.subscription.unsubscribe();
   }, []);
 
@@ -213,6 +227,12 @@ export default function App() {
 
   // ── Gates ─────────────────────────────────────────────────────────────
   if (authLoading) return <div className="min-h-dvh flex items-center justify-center text-gray-400 text-sm">Loading…</div>;
+  if (verificationStatus !== "none") {
+    return <EmailVerificationPage
+      verified={verificationStatus === "verified"}
+      onContinue={() => window.location.replace(window.location.pathname)}
+    />;
+  }
   if (!session) return <AuthPage theme={theme} onToggleTheme={toggleTheme} notice={notice} />;
   if (!profile) return <div className="min-h-dvh flex items-center justify-center text-gray-400 text-sm">Loading your profile…</div>;
 
@@ -245,7 +265,7 @@ export default function App() {
       <div className="flex flex-1 overflow-hidden">
         <aside className="hidden md:flex flex-col w-60 bg-white border-r border-gray-100 shrink-0">
           <div className="px-6 py-5 border-b border-gray-100 flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center"><PackageSearch size={16} className="text-white" /></div>
+            <img src="/sti-logo.svg" alt="STI College logo" className="w-8 h-8 rounded-lg object-cover" />
             <div>
               <p className="font-bold text-[0.85rem] text-gray-900 leading-tight">STI College Gensan</p>
               <p className="text-[0.7rem] text-indigo-500">Lost &amp; Found</p>

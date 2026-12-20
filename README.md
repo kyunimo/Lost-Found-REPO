@@ -37,7 +37,7 @@ Refresh the page. Use the **Users** page to promote classmates/teachers to `staf
 3. Repo **Settings → Pages → Source: GitHub Actions**.
 4. Push any change (or Actions → *Deploy to GitHub Pages* → Run workflow). Your site appears at
    `https://<username>.github.io/<repo-name>/`.
-5. Supabase → **Authentication → URL Configuration**: set **Site URL** to that address.
+5. Supabase → **Authentication → URL Configuration**: set **Site URL** to that address and add the same address to **Redirect URLs**. Email confirmation links return to the app and display a verification confirmation page.
 
 ## Updating an existing database
 If you already ran `schema.sql` before, do **not** run it again. Run

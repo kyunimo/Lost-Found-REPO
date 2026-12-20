@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Moon, PackageSearch, Sun } from "lucide-react";
+import { Moon, Sun } from "lucide-react";
 import { supabase } from "../lib/supabase";
 
 export function AuthPage({ theme, onToggleTheme, notice }: { theme: "light" | "dark"; onToggleTheme: () => void; notice?: string }) {
@@ -21,7 +21,10 @@ export function AuthPage({ theme, onToggleTheme, notice }: { theme: "light" | "d
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
-        options: { data: { full_name: name } },
+        options: {
+          data: { full_name: name },
+          emailRedirectTo: window.location.origin + window.location.pathname,
+        },
       });
       if (error) setMsg({ text: error.message, ok: false });
       else if (!data.session) setMsg({ text: "Account created! Check your email to confirm, then sign in.", ok: true });
@@ -38,9 +41,7 @@ export function AuthPage({ theme, onToggleTheme, notice }: { theme: "light" | "d
       </button>
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 w-full max-w-sm">
         <div className="flex items-center gap-3 mb-6">
-          <div className="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center">
-            <PackageSearch size={20} className="text-white" />
-          </div>
+          <img src="/sti-logo.svg" alt="STI College logo" className="w-10 h-10 rounded-xl object-cover" />
           <div>
             <p className="text-gray-900 font-bold leading-tight">STI College Gensan</p>
             <p className="text-xs text-indigo-500">Campus Lost &amp; Found</p>
