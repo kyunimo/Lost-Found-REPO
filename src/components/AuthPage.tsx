@@ -41,7 +41,7 @@ export function AuthPage({ theme, onToggleTheme, notice }: { theme: "light" | "d
       </button>
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 w-full max-w-sm">
         <div className="flex items-center gap-3 mb-6">
-          <img src="/sti-logo.svg" alt="STI College logo" className="w-10 h-10 rounded-xl object-cover" />
+          <img src={`${import.meta.env.BASE_URL}sti-logo.svg`} alt="STI College logo" className="w-10 h-10 rounded-xl object-cover" />
           <div>
             <p className="text-gray-900 font-bold leading-tight">STI College Gensan</p>
             <p className="text-xs text-indigo-500">Campus Lost &amp; Found</p>

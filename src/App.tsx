@@ -265,7 +265,7 @@ export default function App() {
       <div className="flex flex-1 overflow-hidden">
         <aside className="hidden md:flex flex-col w-60 bg-white border-r border-gray-100 shrink-0">
           <div className="px-6 py-5 border-b border-gray-100 flex items-center gap-2.5">
-            <img src="/sti-logo.svg" alt="STI College logo" className="w-8 h-8 rounded-lg object-cover" />
+            <img src={`${import.meta.env.BASE_URL}sti-logo.svg`} alt="STI College logo" className="w-8 h-8 rounded-lg object-cover" />
             <div>
               <p className="font-bold text-[0.85rem] text-gray-900 leading-tight">STI College Gensan</p>
               <p className="text-[0.7rem] text-indigo-500">Lost &amp; Found</p>
